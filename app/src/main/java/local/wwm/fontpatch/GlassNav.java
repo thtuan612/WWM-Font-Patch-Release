@@ -689,8 +689,8 @@ final class GlassNav extends ViewGroup {
                 c.drawPath(barBorder, border);
                 accent.draw(c);                                // icon + chữ màu accent
                 // lớp bề mặt: nhạt khi nghỉ, gần như trong suốt khi đang nhấn
-                surface.setColor(pal.dark ? Color.WHITE : Color.BLACK);
-                surface.setAlpha(Math.round(255 * 0.1f * (1f - p)));
+                surface.setColor(pal.accent);                  // ô chọn pha màu nhấn khi nghỉ
+                surface.setAlpha(Math.round(255 * 0.25f * (1f - p)));
                 c.drawRect(rect, surface);
                 surface.setColor(pal.dark ? Color.WHITE : Color.BLACK);
                 surface.setAlpha(Math.round(255 * (pal.dark ? 0.07f : 0.03f) * p));   // nhấn: kính sáng nhẹ lên, không tối sầm

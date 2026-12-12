@@ -16,6 +16,8 @@ final class Pal {
     int bgTop, bgBottom;
     /** Primary button fill, its label colour, and the quiet "tonal" button fill. */
     int primary, onPrimary, tonal;
+    /** Nút phụ: nền nhạt pha màu nhấn (nền trung tính `tonal` vẫn dùng cho khung, thanh, viên tiêu đề). */
+    int tonalBtn;
     /** Trạng thái "khả dụng" (xanh lá). */
     int ok;
 
@@ -32,7 +34,7 @@ final class Pal {
             p.bgBottom  = 0xFF000000;   // true OLED black
             p.text      = 0xFFFFFFFF;   // pure white
             p.sub       = 0xFF999999;   // neutral medium gray
-            p.accent    = 0xFFFFFFFF;   // white accent
+            p.accent    = 0xFF6FA3DB;   // muted blue: only for on/selected states
             p.card      = 0xF2141414;   // dark elevated card
             p.stroke    = 0x22FFFFFF;   // subtle translucent white glass rim
             p.nav       = 0xB3101010;   // translucent dark nav glass
@@ -52,6 +54,7 @@ final class Pal {
             p.mxPrimary = 0xFFFFFFFF;   // white primary button
             p.primary   = 0xFFFFFFFF;   // white primary button
             p.onPrimary = 0xFF000000;   // black text on white
+            p.tonalBtn  = 0x24FFFFFF;   // neutral secondary button
             p.tonal     = 0x24FFFFFF;   // subtle translucent white
         } else {
             // Classic Clean White & Black
@@ -59,7 +62,7 @@ final class Pal {
             p.bgBottom  = 0xFFEDEDED;
             p.text      = 0xFF000000;
             p.sub       = 0xFF6A6A6A;
-            p.accent    = 0xFF000000;
+            p.accent    = 0xFF2F6DB5;   // muted blue (readable on white)
             p.card      = 0xFFFFFFFF;
             p.stroke    = 0x1A000000;
             p.nav       = 0xB8FFFFFF;
@@ -79,6 +82,7 @@ final class Pal {
             p.mxPrimary = 0xFF000000;
             p.primary   = 0xFF000000;
             p.onPrimary = 0xFFFFFFFF;
+            p.tonalBtn  = 0x12000000;
             p.tonal     = 0x12000000;
         }
         return p;

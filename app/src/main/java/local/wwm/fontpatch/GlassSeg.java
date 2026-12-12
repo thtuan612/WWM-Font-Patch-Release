@@ -115,7 +115,7 @@ final class GlassSeg extends ViewGroup {
         setClipChildren(false);
         setClipToPadding(false);
         // viên thuốc bo tròn trọn hai đầu; viền nằm ở thanh ngoài, ô kính bên trong không viền
-        setBackground(rounded(pal.tonal, 30, (pal.accent & 0x00FFFFFF) | 0x40000000));
+        setBackground(rounded(pal.tonal, 30, (pal.text & 0x00FFFFFF) | 0x40000000));
 
         cells = new LinearLayout(c);
         accent = new LinearLayout(c);
@@ -529,7 +529,7 @@ final class GlassSeg extends ViewGroup {
                 c.drawRenderNode(lensNode);                    // toạ độ view (đã gồm lề padX/padY)
                 c.translate(padX, padY);                       // từ đây là toạ độ GlassSeg
                 // màu nền ô: accent nhạt khi nghỉ (giống khối sáng cũ), gần như trong suốt khi nhấn để thấy khúc xạ
-                int al = Math.round(0x26 * (1f - 0.6f * p));
+                int al = Math.round(0x47 * (1f - 0.6f * p));
                 surface.setColor((pal.accent & 0x00FFFFFF) | (al << 24));
                 c.drawRect(rect, surface);
                 c.save();

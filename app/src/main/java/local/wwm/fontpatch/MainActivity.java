@@ -158,6 +158,8 @@ public class MainActivity extends ResultKit {
     private TextView tvMethodVal;
     private TextView tvStRoot, tvStShizuku, tvStUse, btnCheck, btnGrant;
     private boolean checkingRoot;
+    private Switch swUseTool;
+    private LinearLayout toolBox;        // cách ghi file + trạng thái: chỉ hiện khi bật Root/Shizuku
     private static AccessCheck.Status stRoot, stShizuku;   // kết quả kiểm tra gần nhất (giữ qua recreate)
     private boolean syncing;
     private EditText etHotfix;
@@ -521,7 +523,7 @@ public class MainActivity extends ResultKit {
         b.setGravity(Gravity.CENTER);
         b.setSingleLine(true);
         b.setMinHeight(dp(heightDp));
-        b.setBackground(rounded(pal.tonal, heightDp / 2, 0));
+        b.setBackground(rounded(pal.tonalBtn, heightDp / 2, 0));
         pressFx(b);
         return b;
     }
@@ -585,7 +587,7 @@ public class MainActivity extends ResultKit {
         // nền: ảnh minh hoạ bên phải, mờ dần sang màu thẻ ở bên trái cho chữ dễ đọc
         game.setBackground(new HeroArt(
                 android.graphics.BitmapFactory.decodeResource(getResources(), R.drawable.hero_art),
-                pal.card, (pal.accent & 0x00FFFFFF) | 0x2E000000, dp(28), Math.round(1.5f * dp(1))));
+                pal.card, (pal.text & 0x00FFFFFF) | 0x2E000000, dp(28), Math.round(1.5f * dp(1))));
         // Avatar: icon thật của app game đang chọn (mỗi bản VN / Global / CN có gói riêng nên tự đồng bộ);
         // chưa cài game thì hiện ô trống ghi mã vùng.
         FrameLayout avatar = new FrameLayout(this);
@@ -601,7 +603,7 @@ public class MainActivity extends ResultKit {
         // khung viền sáng quanh icon, vẽ đè lên ảnh
         GradientDrawable ring = new GradientDrawable();
         ring.setCornerRadius(dp(22));
-        ring.setStroke(Math.round(1.5f * dp(1)), (pal.accent & 0x00FFFFFF) | 0x40000000);
+        ring.setStroke(Math.round(1.5f * dp(1)), (pal.text & 0x00FFFFFF) | 0x40000000);
         avatar.setForeground(ring);
         game.addView(avatar, new LinearLayout.LayoutParams(dp(88), dp(88)));
         LinearLayout info = new LinearLayout(this);
@@ -613,7 +615,7 @@ public class MainActivity extends ResultKit {
         tvGameSel.setSingleLine(true);
         tvGameSel.setEllipsize(TextUtils.TruncateAt.END);
         TextView change = tv(t("Thay đổi", "Change"), 13, pal.text, false);
-        change.setBackground(rounded(pal.tonal, 20, 0));
+        change.setBackground(rounded(pal.tonalBtn, 20, 0));
         change.setPadding(dp(18), dp(8), dp(18), dp(8));
         change.setOnClickListener(v -> showGamePicker(v));
         pressFx(change);
@@ -713,7 +715,7 @@ public class MainActivity extends ResultKit {
         LinearLayout inf = card();
         inf.addView(tv(t("Thông tin", "Information"), 15, pal.text, true));
         tvInfoVer = infoRow(inf, t("Phiên bản game", "Game version"), false);
-        tvInfoDir = infoRow(inf, t("Thư mục game", "Game folder"), true);
+        tvInfoDir = infoRow(inf, t("Đường dẫn", "Path"), true);
         tvInfoMethod = infoRow(inf, t("Phương thức ghi", "Write method"), false);
         col[0].addView(inf, lpm(MATCH, WRAP, 0, 12, 0, 0));
 
@@ -741,10 +743,10 @@ public class MainActivity extends ResultKit {
         final int[] cw = {0};
         final FrameLayout seg = new FrameLayout(this);
         // viền nằm ở thanh ngoài, ô chọn bên trong không viền
-        seg.setBackground(rounded(pal.tonal, 30, pal.accent & 0x00FFFFFF | 0x40000000));
+        seg.setBackground(rounded(pal.tonal, 30, pal.text & 0x00FFFFFF | 0x40000000));
         seg.setPadding(dp(4), dp(4), dp(4), dp(4));
         final View hl = new View(this);
-        hl.setBackground(rounded(pal.accent & 0x00FFFFFF | 0x26000000, 30, 0));
+        hl.setBackground(rounded(pal.accent & 0x00FFFFFF | 0x47000000, 30, 0));
         seg.addView(hl, new FrameLayout.LayoutParams(0, dp(42)));
         LinearLayout cells = new LinearLayout(this);
         cells.setOrientation(LinearLayout.HORIZONTAL);
@@ -844,7 +846,7 @@ public class MainActivity extends ResultKit {
         tvGameRegion.setText(icon == null ? Games.region(pkg) : "");
         tvInfoVer.setText(ver != null ? ver : t("Chưa cài", "Not installed"));
         tvInfoDir.setText("/storage/emulated/0/Android/data/" + pkg + "/files");
-        tvInfoMethod.setText(methodName(method()));
+        tvInfoMethod.setText(methodLabel());
         refreshFps();
     }
 
@@ -914,7 +916,7 @@ public class MainActivity extends ResultKit {
             tvBadge[i].setPadding(dp(10), dp(4), dp(10), dp(4));
             right.addView(tvBadge[i], new FrameLayout.LayoutParams(WRAP, WRAP, Gravity.CENTER_VERTICAL | Gravity.END));
             tvChoose[i] = tv(t("Chọn", "Select"), 12, pal.text, false);
-            tvChoose[i].setBackground(rounded(pal.tonal, 16, 0));
+            tvChoose[i].setBackground(rounded(pal.tonalBtn, 16, 0));
             tvChoose[i].setPadding(dp(16), dp(6), dp(16), dp(6));
             right.addView(tvChoose[i], new FrameLayout.LayoutParams(WRAP, WRAP, Gravity.CENTER_VERTICAL | Gravity.END));
             top.addView(right, lpm(WRAP, WRAP, 8, 0, 0, 0));
@@ -928,7 +930,7 @@ public class MainActivity extends ResultKit {
             pressFx(card);
             col[0].addView(card, lpm(MATCH, WRAP, 0, i == 0 ? 0 : 12, 0, 0));
         }
-        col[1].addView(mainButton(t("Thêm font .ttf", "Add .ttf font"), v -> pickFont()), lpm(MATCH, WRAP, 0, 18, 0, 0));
+        col[1].addView(mainButton(t("Thêm Font", "Add Font"), v -> pickFont()), lpm(MATCH, WRAP, 0, 18, 0, 0));
 
         TextView dragNote = tv(t("Mẹo: có thể kéo thả file .ttf vào đây từ ZArchiver, khi mở ở chế độ chia đôi màn hình hoặc cửa sổ nổi.",
                 "Tip: you can drag and drop a .ttf file in from ZArchiver while it is open in split-screen or a floating window."), 11, pal.sub, false);
@@ -1092,7 +1094,7 @@ public class MainActivity extends ResultKit {
             });
             c.addView(line);
         }
-        TextView add = tv(t("+ Thêm font .ttf", "+ Add .ttf font"), 15, pal.accent, true);
+        TextView add = tv(t("+ Thêm Font", "+ Add Font"), 15, pal.accent, true);
         LinearLayout addRow = mxRow(add, false);
         addRow.setOnClickListener(v -> { Anim.dismiss(ref[0]); pickFont(); });
         c.addView(addRow);
@@ -1288,11 +1290,26 @@ public class MainActivity extends ResultKit {
         // writing method: two switches that behave like a radio pair
         LinearLayout how = card();
         how.addView(tv(t("Cài đặt nâng cao", "Advanced settings"), 15, pal.text, true));
+        toolBox = new LinearLayout(this);
+        toolBox.setOrientation(LinearLayout.VERTICAL);
+        swUseTool = new Switch(this);
+        styleSwitch(swUseTool);
+        swUseTool.setChecked(useTool());
+        swUseTool.setOnCheckedChangeListener((v, on) -> {
+            sp.edit().putBoolean("use_tool", on).apply();
+            toolBox.setVisibility(on ? View.VISIBLE : View.GONE);
+            if (tvInfoMethod != null) tvInfoMethod.setText(methodLabel());
+            renderAccess();
+        });
+        how.addView(switchRow(R.drawable.ic_security, t("Sử dụng Root/Shizuku", "Use Root/Shizuku"),
+                t("Tắt: ghi qua Provider của game (cần game chạy ngầm). Bản CN luôn dùng Root/Shizuku.",
+                        "Off: writes through the game's Provider (the game must run in the background). The CN version always uses Root/Shizuku."), swUseTool),
+                lpm(MATCH, WRAP, 0, 4, 0, 0));
         LinearLayout mrow = new LinearLayout(this);
         mrow.setOrientation(LinearLayout.HORIZONTAL);
         mrow.setGravity(Gravity.CENTER_VERTICAL);
         mrow.setPadding(0, dp(10), 0, dp(10));
-        mrow.addView(icon(R.drawable.ic_security, pal.text, 22));
+        mrow.addView(icon(R.drawable.ic_tune, pal.text, 22));
         LinearLayout mt = new LinearLayout(this);
         mt.setOrientation(LinearLayout.VERTICAL);
         mt.addView(tv(t("Cách ghi file", "Write method"), 14, pal.text, false));
@@ -1305,7 +1322,7 @@ public class MainActivity extends ResultKit {
         mrow.addView(icon(R.drawable.ic_chevron_updown, pal.sub, 22), lpm(dp(22), dp(22), 6, 0, 0, 0));
         mrow.setOnClickListener(v -> showMethodPicker(mrow));
         pressFx(mrow);
-        how.addView(mrow, lpm(MATCH, WRAP, 0, 8, 0, 0));
+        toolBox.addView(mrow, lpm(MATCH, WRAP, 0, 8, 0, 0));
 
         // trạng thái khả dụng của từng cách ghi file
         LinearLayout st = new LinearLayout(this);
@@ -1330,7 +1347,9 @@ public class MainActivity extends ResultKit {
         btns.addView(btnCheck, lpm(WRAP, WRAP, 0, 0, 0, 0));
         btns.addView(btnGrant, lpm(WRAP, WRAP, 8, 0, 0, 0));
         st.addView(btns, lpm(MATCH, WRAP, 0, 10, 0, 0));
-        how.addView(st, lpm(MATCH, WRAP, 0, 2, 0, 8));
+        toolBox.addView(st, lpm(MATCH, WRAP, 0, 2, 0, 8));
+        toolBox.setVisibility(useTool() ? View.VISIBLE : View.GONE);
+        how.addView(toolBox, lpm(MATCH, WRAP, 0, 0, 0, 0));
         renderAccess();
         runAccessCheck(false);
         swAutoStop = new Switch(this);
@@ -1528,6 +1547,25 @@ public class MainActivity extends ResultKit {
         tv.setTextColor(s == null ? pal.sub : s.ready() ? pal.ok : Pal.SEAL_RED);
     }
 
+    /**
+     * Có dùng Root/Shizuku để ghi file không. Mặc định tắt (Global/FunTap ghi qua Provider của game).
+     * Người dùng bản cũ đã chọn Root/Shizuku thì giữ nguyên là bật.
+     */
+    private boolean useTool() {
+        if (sp.contains("use_tool")) return sp.getBoolean("use_tool", false);
+        return !"auto".equals(sp.getString("method", "auto"));
+    }
+
+    /** Bản CN không có đường Provider nên luôn phải dùng Root/Shizuku. */
+    private boolean viaTool(String pk) {
+        return useTool() || PatchModel.isChinese(pk);
+    }
+
+    /** Tên cách ghi file thực sự sẽ dùng với game đang chọn. */
+    private String methodLabel() {
+        return viaTool(pkg) ? methodName(method()) : "Provider";
+    }
+
     /** "auto" | "root" | "shizuku". Mặc định tự động. */
     private String method() {
         String s = sp.getString("method", "auto");
@@ -1586,7 +1624,7 @@ public class MainActivity extends ResultKit {
 
     private void styleSwitch(Switch s) {
         int[][] st = {{android.R.attr.state_checked}, {}};
-        s.setThumbTintList(new ColorStateList(st, new int[]{pal.onPrimary, 0xFFFFFFFF}));   // bật: nút ngược màu với track (trắng/đen thuần)
+        s.setThumbTintList(new ColorStateList(st, new int[]{0xFFFFFFFF, 0xFFFFFFFF}));   // nút tròn luôn trắng; bật = track màu nhấn
         s.setTrackTintList(new ColorStateList(st, new int[]{pal.accent, pal.swOff}));
     }
 
@@ -2120,6 +2158,10 @@ public class MainActivity extends ResultKit {
 
     /** The chosen method (Root or Shizuku); the game's provider only as a fallback. Returns null (after logging why) when nothing works. */
     private Backend chooseBackend(String method, String pkg) {
+        if (!viaTool(pkg)) {   // mặc định cho Global/FunTap: không dùng Root/Shizuku
+            log(t("Dùng Provider của game (cần game đang chạy ngầm).", "Using the game's Provider (the game must be running in the background)."));
+            return new ProviderBackend(this);
+        }
         boolean tryRoot = !"shizuku".equals(method);
         boolean tryShizuku = !"root".equals(method);
         if (tryRoot) {
